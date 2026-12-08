@@ -1,0 +1,17 @@
+{
+  "name": "India Market Analyzer",
+  "short_name": "MarketPulse",
+  "description": "Post-close & intraday Indian stock market analyzer (analysis only).",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0b1120",
+  "theme_color": "#0b1120",
+  "icons": [
+    {
+      "src": "/static/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

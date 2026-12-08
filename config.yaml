@@ -1,0 +1,77 @@
+# Tradebot Configuration (Post-Close & Intraday Indian Market Analysis Only)
+
+data_provider: yfinance # Options: yfinance (future: angelone)
+stocks_file: nifty50_stocks.json
+watchlist_file: watchlist_stocks.json
+
+market:
+  timezone: Asia/Kolkata
+  history_period: 1y # Needs >= 200 trading days for 200-DMA & 52-week High/Low
+  intraday:
+    market_open: "09:15"
+    market_close: "15:30"
+    total_minutes: 375
+    min_elapsed_minutes: 15
+  indices:
+    - name: Nifty 50
+      symbol: "^NSEI"
+    - name: Bank Nifty
+      symbol: "^NSEBANK"
+    - name: India VIX
+      symbol: "^INDIAVIX"
+      is_volatility: true
+
+analysis:
+  top_movers_count: 5
+  volume_avg_window: 20
+  volume_spike_multiplier: 2.0
+  sma_windows: [20, 50, 200]
+  rsi_period: 14
+  rsi_overbought: 70
+  rsi_oversold: 30
+  near_52w_pct: 2.0
+
+alerts:
+  state_file: logs/alerts_sent.json
+
+news:
+  request_timeout_sec: 12
+  max_items_per_source: 15
+  lookback_hours: 48
+  rss_feeds:
+    - name: Economic Times Markets
+      url: https://economictimes.indiatimes.com/markets/rssfeeds/1977021501.cms
+    - name: LiveMint Markets
+      url: https://www.livemint.com/rss/markets
+    - name: Moneycontrol Market Reports
+      url: https://www.moneycontrol.com/rss/marketreports.xml
+    - name: Business Standard Markets
+      url: https://www.business-standard.com/rss/markets-106.rss
+  nse_announcements:
+    enabled: true
+    name: NSE Corporate Announcements
+    home_url: https://www.nseindia.com
+    api_url: https://www.nseindia.com/api/corporate-announcements?index=equities
+
+ai:
+  enabled: true
+  provider: gemini
+  model: gemini-3.8-flash
+  temperature: 0.3
+  max_output_tokens: 900
+  allow_buy_sell_advice: true
+
+telegram:
+  max_message_length: 4000 # Safe margin under Telegram's 4096-char limit
+
+web:
+  host: 0.0.0.0
+  port: 8000
+  cache_ttl_sec: 120
+
+logging:
+  level: INFO
+  dir: logs
+  filename: tradebot.log
+  max_bytes: 2097152 # 2 MB
+  backup_count: 5

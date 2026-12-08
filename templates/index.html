@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b1120" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="/static/manifest.json" />
+  <link rel="icon" href="/static/icon.svg" type="image/svg+xml" />
+  <title>India Market Pulse</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #131c31;
+      --card-2: #1a2642;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --green: #22c55e;
+      --red: #ef4444;
+      --accent: #38bdf8;
+      --border: #24324d;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 76px;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(11, 17, 32, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .brand { font-weight: 700; font-size: 1.05rem; }
+    .sub { font-size: 0.75rem; color: var(--muted); }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      background: #1e293b;
+      color: var(--accent);
+      margin-left: 6px;
+    }
+    .actions { display: flex; gap: 8px; }
+    button {
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.primary { background: var(--accent); color: #082f49; border-color: transparent; }
+    button:disabled { opacity: 0.5; cursor: wait; }
+    main { max-width: 760px; margin: 0 auto; padding: 14px; }
+    .search-box {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 0.95rem;
+      margin-bottom: 14px;
+    }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+    @media (max-width: 520px) { .grid-3 { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .card h3 { margin: 0 0 10px 0; font-size: 0.9rem; color: var(--accent); letter-spacing: 0.03em; }
+    .idx-name { font-size: 0.78rem; color: var(--muted); }
+    .idx-val { font-size: 1.25rem; font-weight: 700; margin: 4px 0; }
+    .pos { color: var(--green); }
+    .neg { color: var(--red); }
+    .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 0;
+      border-bottom: 1px solid rgba(36, 50, 77, 0.55);
+      gap: 10px;
+    }
+    .row:last-child { border-bottom: none; }
+    .sym { font-weight: 700; font-size: 0.94rem; }
+    .meta { font-size: 0.75rem; color: var(--muted); }
+    .right { text-align: right; }
+    .pill {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      background: var(--card-2);
+      color: var(--muted);
+      margin-top: 3px;
+    }
+    .ai-box { white-space: pre-wrap; line-height: 1.48; font-size: 0.9rem; color: #e2e8f0; }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+    nav.bottom {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 30;
+      background: rgba(11, 17, 32, 0.97);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 6px 4px;
+    }
+    nav.bottom button {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.72rem;
+      padding: 6px 2px;
+      border-radius: 8px;
+    }
+    nav.bottom button.active { color: var(--accent); background: rgba(56, 189, 248, 0.12); }
+    .wl-form { display: flex; gap: 8px; margin-bottom: 12px; }
+    .wl-form input {
+      flex: 1;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+    }
+    .notice {
+      background: rgba(234, 179, 8, 0.12);
+      border: 1px solid rgba(234, 179, 8, 0.4);
+      color: #fde047;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.82rem;
+      margin-bottom: 12px;
+    }
+    .modal-bg {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(2, 6, 23, 0.78);
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 600px;
+      background: var(--card);
+      border-top-left-radius: 18px;
+      border-top-right-radius: 18px;
+      border: 1px solid var(--border);
+      padding: 18px;
+      max-height: 82vh;
+      overflow-y: auto;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <div class="brand">India Market Pulse <span id="modeBadge" class="badge">Loading...</span></div>
+      <div id="subMeta" class="sub">Analysis only • Fetching data...</div>
+    </div>
+    <div class="actions">
+      <button id="tgBtn" onclick="sendTelegram()">Telegram</button>
+      <button id="refreshBtn" class="primary" onclick="loadData(true)">Refresh</button>
+    </div>
+  </header>
+
+  <main>
+    <div id="noticeBox" class="notice" style="display:none;"></div>
+    <input id="searchInput" class="search-box" type="search" placeholder="Search stock (e.g. RELIANCE, TITAN, HAL)..." oninput="renderSearch()" />
+    <div id="searchResults" class="card" style="display:none;"></div>
+
+    <section id="tab-overview" class="tab-pane active">
+      <div id="indicesGrid" class="grid-3"></div>
+      <div class="card">
+        <h3>AI MARKET SUMMARY</h3>
+        <div id="aiSummary" class="ai-box">Loading summary...</div>
+      </div>
+      <div class="card">
+        <h3>NEWS & HEADLINES</h3>
+        <div id="newsBox"></div>
+      </div>
+    </section>
+
+    <section id="tab-movers" class="tab-pane">
+      <div class="card"><h3>TOP 5 GAINERS</h3><div id="gainersBox"></div></div>
+      <div class="card"><h3>TOP 5 LOSERS</h3><div id="losersBox"></div></div>
+    </section>
+
+    <section id="tab-signals" class="tab-pane">
+      <div class="card"><h3>ACTIVE ALERTS & SIGNALS</h3><div id="alertsBox"></div></div>
+      <div class="card"><h3>VOLUME SPIKES (&gt; 2x)</h3><div id="volBox"></div></div>
+    </section>
+
+    <section id="tab-watchlist" class="tab-pane">
+      <div class="card">
+        <h3>CUSTOM WATCHLIST</h3>
+        <form class="wl-form" onsubmit="addWatchlist(event)">
+          <input id="wlInput" type="text" placeholder="Add NSE symbol (e.g. VEDL)" required />
+          <button type="submit" class="primary">Add</button>
+        </form>
+        <div id="watchlistBox"></div>
+      </div>
+    </section>
+
+    <section id="tab-sectors" class="tab-pane">
+      <div class="card"><h3>SECTOR PERFORMANCE</h3><div id="sectorsBox"></div></div>
+      <div class="card"><h3>DATA & SOURCES</h3><div id="sourcesBox" class="meta"></div></div>
+    </section>
+  </main>
+
+  <nav class="bottom">
+    <button class="active" onclick="switchTab('overview', this)">Overview</button>
+    <button onclick="switchTab('movers', this)">Movers</button>
+    <button onclick="switchTab('signals', this)">Signals</button>
+    <button onclick="switchTab('watchlist', this)">Watchlist</button>
+    <button onclick="switchTab('sectors', this)">Sectors</button>
+  </nav>
+
+  <div id="stockModal" class="modal-bg" onclick="if(event.target===this) closeModal()">
+    <div class="modal" id="modalContent"></div>
+  </div>
+
+  <script>
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("/static/sw.js").catch(() => {});
+    }
+
+    let marketData = null;
+
+    function fmtSign(v) { return v > 0 ? `+${v.toFixed(2)}` : v.toFixed(2); }
+    function cls(v) { return v > 0 ? "pos" : (v < 0 ? "neg" : ""); }
+
+    function switchTab(name, btn) {
+      document.querySelectorAll(".tab-pane").forEach(el => el.classList.remove("active"));
+      document.querySelectorAll("nav.bottom button").forEach(el => el.classList.remove("active"));
+      document.getElementById(`tab-${name}`).classList.add("active");
+      btn.classList.add("active");
+    }
+
+    function stockRow(s, showRemove = false) {
+      const extras = [];
+      if (s.rsi_14 !== null) extras.push(`RSI ${s.rsi_14.toFixed(1)}`);
+      if (s.is_volume_spike && s.volume_ratio) extras.push(`Vol ${s.volume_ratio.toFixed(1)}x`);
+      if (s.near_52w_high) extras.push("Near 52W Hi");
+      if (s.near_52w_low) extras.push("Near 52W Lo");
+      const removeBtn = showRemove
+        ? `<button style="margin-left:8px;padding:4px 8px;" onclick="event.stopPropagation(); removeWatchlist('${s.nse_symbol}')">×</button>`
+        : "";
+      return `
+        <div class="row" onclick="openStock('${s.nse_symbol}')">
+          <div>
+            <div class="sym">${s.nse_symbol}</div>
+            <div class="meta">${s.sector}</div>
+          </div>
+          <div class="right" style="display:flex;align-items:center;">
+            <div>
+              <div class="sym">${Number(s.close).toLocaleString("en-IN", {minimumFractionDigits:2})}</div>
+              <div class="${cls(s.pct_change)}">${fmtSign(s.pct_change)}%</div>
+              ${extras.length ? `<div class="pill">${extras.join(" • ")}</div>` : ""}
+            </div>
+            ${removeBtn}
+          </div>
+        </div>`;
+    }
+
+    function openStock(sym) {
+      if (!marketData) return;
+      const all = [...marketData.stocks, ...marketData.watchlist];
+      const s = all.find(x => x.nse_symbol === sym);
+      if (!s) return;
+      const news = (marketData.mover_news[sym] || []).map(n => `<div class="row"><div class="meta">${n.title} [${n.source}]</div></div>`).join("");
+      document.getElementById("modalContent").innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div><div class="sym" style="font-size:1.15rem;">${s.nse_symbol} — ${s.name}</div><div class="meta">${s.sector} • ${s.data_date}</div></div>
+          <button onclick="closeModal()">Close</button>
+        </div>
+        <div style="margin:12px 0;font-size:1.4rem;font-weight:700;">
+          ${Number(s.close).toLocaleString("en-IN", {minimumFractionDigits:2})}
+          <span class="${cls(s.pct_change)}" style="font-size:1rem;">(${fmtSign(s.pct_change)}%)</span>
+        </div>
+        <div class="row"><span>RSI(14)</span><strong>${s.rsi_14 ?? "N/A"}</strong></div>
+        <div class="row"><span>Volume Ratio</span><strong>${s.volume_ratio ? s.volume_ratio.toFixed(2) + "x" : "N/A"}</strong></div>
+        <div class="row"><span>20 / 50 / 200 DMA</span><strong>${s.sma_20 ?? "-"} / ${s.sma_50 ?? "-"} / ${s.sma_200 ?? "-"}</strong></div>
+        <div class="row"><span>52W Low / High</span><strong>${s.low_52w ?? "-"} / ${s.high_52w ?? "-"}</strong></div>
+        ${s.crossovers.length ? `<div class="row"><span>Crossovers</span><strong>${s.crossovers.join(", ")}</strong></div>` : ""}
+        ${news ? `<h3 style="margin-top:14px;color:var(--accent);font-size:0.85rem;">RELATED NEWS</h3>${news}` : ""}
+      `;
+      document.getElementById("stockModal").classList.add("open");
+    }
+
+    function closeModal() { document.getElementById("stockModal").classList.remove("open"); }
+
+    function renderSearch() {
+      const q = document.getElementById("searchInput").value.trim().toUpperCase();
+      const box = document.getElementById("searchResults");
+      if (!q || !marketData) { box.style.display = "none"; return; }
+      const all = [...marketData.stocks, ...marketData.watchlist];
+      const hits = all.filter(s => s.nse_symbol.includes(q) || s.name.toUpperCase().includes(q)).slice(0, 8);
+      box.style.display = "block";
+      box.innerHTML = hits.length
+        ? `<h3>SEARCH RESULTS</h3>${hits.map(s => stockRow(s)).join("")}`
+        : `<div class="meta">No matching stock in Nifty 50 or Watchlist.</div>`;
+    }
+
+    function renderAll(d) {
+      marketData = d;
+      document.getElementById("modeBadge").textContent = d.is_intraday && !d.is_holiday_or_closed ? "LIVE INTRADAY" : "POST-CLOSE";
+      document.getElementById("subMeta").textContent = `${d.data_date || ""} • ${d.run_time} • Breadth ${d.breadth.advances}↑ / ${d.breadth.declines}↓`;
+
+      const notice = document.getElementById("noticeBox");
+      if (d.is_holiday_or_closed && d.holiday_reason) {
+        notice.style.display = "block";
+        notice.textContent = d.holiday_reason;
+      } else {
+        notice.style.display = "none";
+      }
+
+      document.getElementById("indicesGrid").innerHTML = d.indices.map(i => `
+        <div class="card" style="margin-bottom:0;">
+          <div class="idx-name">${i.name}</div>
+          <div class="idx-val">${Number(i.close).toLocaleString("en-IN", {minimumFractionDigits:2})}</div>
+          <div class="${cls(i.pct_change)}">${fmtSign(i.change)} (${fmtSign(i.pct_change)}%)</div>
+        </div>`).join("");
+
+      document.getElementById("aiSummary").textContent = d.ai_summary || `AI Summary skipped (${d.ai_error || "unavailable"}).`;
+      document.getElementById("gainersBox").innerHTML = d.top_gainers.map(s => stockRow(s)).join("") || `<div class="meta">None</div>`;
+      document.getElementById("losersBox").innerHTML = d.top_losers.map(s => stockRow(s)).join("") || `<div class="meta">None</div>`;
+      document.getElementById("watchlistBox").innerHTML = d.watchlist.map(s => stockRow(s, true)).join("") || `<div class="meta">No watchlist stocks yet.</div>`;
+      document.getElementById("volBox").innerHTML = d.volume_spikes.map(s => stockRow(s)).join("") || `<div class="meta">No >2x volume spikes.</div>`;
+
+      document.getElementById("alertsBox").innerHTML = d.alerts.length
+        ? d.alerts.slice(0, 25).map(a => `<div class="row" onclick="openStock('${a.symbol}')"><div><div class="sym">${a.category}</div><div class="meta">${a.text}</div></div></div>`).join("")
+        : `<div class="meta">No active technical signals right now.</div>`;
+
+      document.getElementById("sectorsBox").innerHTML = d.sectors.map(sec => `
+        <div class="row">
+          <div><div class="sym">${sec.sector}</div><div class="meta">${sec.advances} up / ${sec.declines} down • Best ${sec.best_symbol}</div></div>
+          <div class="sym ${cls(sec.avg_pct_change)}">${fmtSign(sec.avg_pct_change)}%</div>
+        </div>`).join("");
+
+      const newsRows = [];
+      Object.entries(d.mover_news || {}).forEach(([sym, items]) => {
+        items.forEach(n => newsRows.push(`<div class="row"><div><div class="sym">${sym}</div><div class="meta">${n.title} [${n.source}]</div></div></div>`));
+      });
+      (d.general_news || []).forEach(n => newsRows.push(`<div class="row"><div class="meta">${n.title} [${n.source}]</div></div>`));
+      document.getElementById("newsBox").innerHTML = newsRows.join("") || `<div class="meta">No headlines available.</div>`;
+
+      const skipped = Object.entries(d.skipped_news_sources || {}).map(([k, v]) => `${k} (${v})`).join("; ");
+      document.getElementById("sourcesBox").innerHTML = `
+        <div>Market Data: ${d.data_source} (${d.data_date})</div>
+        <div>Active News: ${(d.active_news_sources || []).join(", ")}</div>
+        ${skipped ? `<div>Skipped/Blocked: ${skipped}</div>` : ""}`;
+    }
+
+    async function loadData(force = false) {
+      const btn = document.getElementById("refreshBtn");
+      btn.disabled = true;
+      btn.textContent = "Loading...";
+      try {
+        const res = await fetch(`/api/market?refresh=${force ? 1 : 0}`);
+        const data = await res.json();
+        renderAll(data);
+      } catch (err) {
+        alert("Failed to load market data: " + err);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Refresh";
+      }
+    }
+
+    async function addWatchlist(e) {
+      e.preventDefault();
+      const input = document.getElementById("wlInput");
+      const symbol = input.value.trim().toUpperCase();
+      if (!symbol) return;
+      const res = await fetch("/api/watchlist", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({action: "add", symbol})
+      });
+      if (res.ok) {
+        input.value = "";
+        renderAll(await res.json());
+      } else {
+        alert("Could not add symbol.");
+      }
+    }
+
+    async function removeWatchlist(symbol) {
+      const res = await fetch("/api/watchlist", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({action: "remove", symbol})
+      });
+      if (res.ok) renderAll(await res.json());
+    }
+
+    async function sendTelegram() {
+      const btn = document.getElementById("tgBtn");
+      btn.disabled = true;
+      try {
+        const res = await fetch("/api/send-telegram", {method: "POST"});
+        const data = await res.json();
+        alert(data.ok ? `Sent to Telegram (${data.messages_sent} msg)!` : "Failed to send.");
+      } catch (err) {
+        alert("Telegram error: " + err);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    loadData(false);
+  </script>
+</body>
+</html>

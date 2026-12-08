@@ -1,0 +1,10 @@
+{
+  "description": "Editable custom watchlist (tracked separately from Nifty 50 breadth)",
+  "stocks": [
+    {"symbol": "HAL.NS", "nse_symbol": "HAL", "name": "Hindustan Aeronautics Ltd.", "sector": "Capital Goods"},
+    {"symbol": "TATAPOWER.NS", "nse_symbol": "TATAPOWER", "name": "Tata Power Company Ltd.", "sector": "Power"},
+    {"symbol": "IRCTC.NS", "nse_symbol": "IRCTC", "name": "Indian Railway Catering and Tourism Corp Ltd.", "sector": "Consumer Services"},
+    {"symbol": "POLYCAB.NS", "nse_symbol": "POLYCAB", "name": "Polycab India Ltd.", "sector": "Capital Goods"},
+    {"symbol": "DIXON.NS", "nse_symbol": "DIXON", "name": "Dixon Technologies (India) Ltd.", "sector": "Consumer Durables"}
+  ]
+}

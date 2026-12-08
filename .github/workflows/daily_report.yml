@@ -1,0 +1,51 @@
+name: Daily Indian Market Report
+
+on:
+  schedule:
+    # 4:30 PM IST = 11:00 UTC, Monday to Friday
+    - cron: "0 11 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      intraday:
+        description: "Force intraday volume pace mode?"
+        required: false
+        default: "false"
+        type: choice
+        options:
+          - "false"
+          - "true"
+      no_ai:
+        description: "Skip Gemini AI summary (numbers only)?"
+        required: false
+        default: "false"
+        type: choice
+        options:
+          - "false"
+          - "true"
+
+jobs:
+  send-report:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run market analysis and send Telegram report
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          ARGS=""
+          if [ "${{ inputs.intraday }}" = "true" ]; then ARGS="$ARGS --intraday"; fi
+          if [ "${{ inputs.no_ai }}" = "true" ]; then ARGS="$ARGS --no-ai"; fi
+          python main.py $ARGS
